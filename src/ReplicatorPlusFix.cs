@@ -15,6 +15,7 @@ namespace BUG_UIFix
         public const string Guid = "Appun.DSP.plugin.DSPReplicatorPlus";
         static readonly int[] Amounts = { 500, 100, 50, 10, 5, 1 };
         static FieldInfo[] heads, ends;
+        static FieldInfo headMaxField, endMaxField;
         static MethodInfo addEnd, addHead;
 
         public static string Apply(Harmony harmony)
@@ -26,6 +27,8 @@ namespace BUG_UIFix
             addHead = AccessTools.Method(ui, "mechaForgeAddTaskHead").ThrowIfMissing("UI.mechaForgeAddTaskHead");
             heads = new FieldInfo[Amounts.Length];
             ends = new FieldInfo[Amounts.Length];
+            headMaxField = AccessTools.Field(ui, "headMax");
+            endMaxField = AccessTools.Field(ui, "endMax");
             var click = new HarmonyMethod(typeof(ReplicatorPlusFix), nameof(Click));
             for (int i = 0; i < Amounts.Length; i++)
             {
@@ -45,7 +48,7 @@ namespace BUG_UIFix
 
         static int Per(UIReplicatorWindow window)
         {
-            if (window == null || GameMain.sandboxToolsEnabled && window.isInstantItem) return 1;  // ReplicatorPlus's own rules there
+            if (!ReplicatorCountFix.CountItems || window == null || GameMain.sandboxToolsEnabled && window.isInstantItem) return 1;  // ReplicatorPlus's own rules there
             return PerBatch(ReplicatorCountFix.Selected(window));
         }
 
@@ -65,15 +68,37 @@ namespace BUG_UIFix
         static void Enable(UIReplicatorWindow __0)
         {
             var recipe = ReplicatorCountFix.Selected(__0);
+            bool multi = ReplicatorCountFix.MultiRecipeActive;
             int per = Per(__0);
-            if (recipe == null || !recipe.Handcraft || per <= 1) return;
-            int batches = Batches(ReplicatorCountFix.Forge(__0), recipe.ID, BatchesFor(Amounts[0], per));
+            if (recipe == null || !recipe.Handcraft || (per <= 1 && !multi)) return;
+            if (GameMain.sandboxToolsEnabled && __0.isInstantItem) return;
+            if (GameMain.history != null && !GameMain.history.RecipeUnlocked(recipe.ID)) return;
+            var forge = ReplicatorCountFix.Forge(__0);
+            int enough = BatchesFor(Amounts[0], per);
+            // DSPReplicatorPlus just updated its buttons from native MechaForge.PredictTaskCount(id, 999); reuse that as a zero-cost floor.
+            int nativeFloor = 0;
+            for (int i = 0; i < Amounts.Length; i++)
+                if (IsOn(ends[i])) { nativeFloor = Amounts[i]; break; }
+            if (nativeFloor == 0 && IsOn(endMaxField)) nativeFloor = 1;
+            int endBatches = Batches(forge, recipe.ID, enough, false, multi, nativeFloor);
+            bool hasExtra = forge?.extraItems?.items != null && forge.extraItems.items.Count > 0;
+            bool hasQueue = forge?.tasks != null && forge.tasks.Count > 0;
+            int headBatches = multi && endBatches > 0 && hasQueue && hasExtra
+                ? Batches(forge, recipe.ID, enough, true, true, 0)
+                : endBatches;
+            if (endMaxField != null) Set(endMaxField, endBatches > 0);
+            if (headMaxField != null) Set(headMaxField, headBatches > 0);
             for (int i = 0; i < Amounts.Length; i++)
             {
-                bool on = (long)batches * per >= Amounts[i];
-                Set(heads[i], on);
-                Set(ends[i], on);
+                Set(ends[i], (long)endBatches * per >= Amounts[i]);
+                Set(heads[i], (long)headBatches * per >= Amounts[i]);
             }
+        }
+
+        static bool IsOn(FieldInfo field)
+        {
+            var button = field != null ? (field.GetValue(null) as GameObject)?.GetComponent<Button>() : null;
+            return button != null && button.interactable;
         }
 
         static void Set(FieldInfo field, bool on)
@@ -82,21 +107,27 @@ namespace BUG_UIFix
             if (button != null) button.interactable = on;
         }
 
-        // Batches the replicator can make, counted only up to what the largest button needs; a few times a second.
-        static int cachedRecipe, cachedFrame = int.MinValue, cached;
-        static int Batches(MechaForge forge, int recipeId, int enough)
+        // Batches the replicator can make, counted only up to what the largest button needs; a few times a second or immediately on queue change.
+        struct BatchCache { public int Recipe, Enough, Floor, Frame, Value; public long Stamp; public bool Multi; }
+        static BatchCache endCache = new BatchCache { Frame = int.MinValue, Stamp = long.MinValue };
+        static BatchCache headCache = new BatchCache { Frame = int.MinValue, Stamp = long.MinValue };
+
+        static int Batches(MechaForge forge, int recipeId, int enough, bool ignoreQueue, bool multi, int vanillaFloor)
         {
             if (forge == null) return 0;
-            if (recipeId != cachedRecipe || Time.frameCount - cachedFrame >= 15)
+            long stamp = ReplicatorCountFix.QueueStamp(forge);
+            ref BatchCache c = ref (ignoreQueue ? ref headCache : ref endCache);
+            if (recipeId != c.Recipe || enough != c.Enough || multi != c.Multi || vanillaFloor != c.Floor || stamp != c.Stamp || unchecked(Time.frameCount - c.Frame) >= ReplicatorCountFix.RefreshIntervalFrames)
             {
-                var marks = new System.Collections.Generic.HashSet<int>(forge.bottleneckItems);  // the trials add shortage marks
-                cached = forge.PredictTaskCount(recipeId, enough);
-                forge.bottleneckItems.Clear();
-                forge.bottleneckItems.UnionWith(marks);
-                cachedRecipe = recipeId;
-                cachedFrame = Time.frameCount;
+                c.Value = ReplicatorCountFix.PredictBatches(forge, recipeId, enough, ignoreQueue, vanillaFloor);
+                c.Recipe = recipeId;
+                c.Enough = enough;
+                c.Floor = vanillaFloor;
+                c.Multi = multi;
+                c.Stamp = stamp;
+                c.Frame = Time.frameCount;
             }
-            return cached;
+            return c.Value;
         }
     }
 }

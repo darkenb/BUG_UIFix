@@ -63,11 +63,39 @@ namespace BUG_UIFix
 
         static void Row(int row, bool on) { names[row].SetActive(on); icons[row].SetActive(on); counts[row].SetActive(on); logics[row].SetActive(on); }
 
+        static bool FindNextStellar(StationComponent[] pool, int cursor, int startStation, int startSlot, out int nextStation, out int nextSlot)
+        {
+            for (int s = startStation; s < cursor && s < pool.Length; s++)
+            {
+                StationComponent st = pool[s];
+                if (st == null || !st.isStellar || st.storage == null) continue;
+                if (s > startStation)
+                {
+                    nextStation = s;
+                    nextSlot = 0;
+                    return true;
+                }
+                for (int k = startSlot; k < st.storage.Length; k++)
+                {
+                    if (st.storage[k].itemId != 0 && LDB.items.Select(st.storage[k].itemId) != null)
+                    {
+                        nextStation = s;
+                        nextSlot = k;
+                        return true;
+                    }
+                }
+            }
+            nextStation = cursor;
+            nextSlot = 0;
+            return false;
+        }
+
         // InfoCreater.StationInfo is static with a parameter named __instance: Harmony would fill that name with null, so __0.
         static bool StationInfo(UIPlanetDetail __0)
         {
             UIPlanetDetail __instance = __0;
-            if (__instance.planet == null || !__instance.planet.scanned || infoWindow.GetValue(null) == null) return false;
+            object win = infoWindow.GetValue(null);
+            if (__instance.planet == null || !__instance.planet.scanned || win == null || (win is UnityEngine.Object uo && uo == null)) return false;
             var next = (GameObject)nextButton.GetValue(null);
             int max = Math.Max(2, Math.Min((int)lineMax.GetValue(null), Math.Min(names.Length - 1, lines.Length - 1)));
             lineMax.SetValue(null, max);
@@ -79,18 +107,20 @@ namespace BUG_UIFix
             PlanetFactory factory = UIRoot.instance.uiGame.planetDetail.planet.factory;
             if (factory == null)
             {
-                for (int m = 1; m < names.Length; m++) Row(m, false);
-                for (int n = 1; n < lines.Length; n++) lines[n].SetActive(false);
+                for (int m = 0; m < names.Length; m++) Row(m, false);
+                for (int n = 0; n < lines.Length; n++) lines[n].SetActive(false);
                 names[1].SetActive(true);
                 names[1].GetComponent<Text>().text = "No Interstellar Logistics Station".Translate();
                 return false;
             }
-            if (factory.transport.stationCursor > 0)
+            if (factory.transport != null && factory.transport.stationCursor > 0)
             {
-                for (int i = StartStation[page]; i < factory.transport.stationCursor; i++)
+                StationComponent[] pool = factory.transport.stationPool;
+                int cursor = factory.transport.stationCursor;
+                for (int i = StartStation[page]; i < cursor; i++)
                 {
-                    StationComponent station = factory.transport.stationPool[i];
-                    if (station == null || !station.isStellar) continue;
+                    StationComponent station = pool[i];
+                    if (station == null || !station.isStellar || station.storage == null) continue;
                     if (row > 0 && row + station.storage.Length + 1 > max)
                     {
                         next.SetActive(true);
@@ -121,22 +151,24 @@ namespace BUG_UIFix
                         }
                         if (row == max)
                         {
-                            bool more = j + 1 < station.storage.Length;
-                            lastStationNo.SetValue(null, more ? i : i + 1);
-                            lastSlotNo = more ? j + 1 : 0;
-                            next.SetActive((more ? i : i + 1) < factory.transport.stationCursor);
+                            bool hasMore = FindNextStellar(pool, cursor, j + 1 < station.storage.Length ? i : i + 1, j + 1 < station.storage.Length ? j + 1 : 0, out int ns, out int nslot);
+                            lastStationNo.SetValue(null, ns);
+                            lastSlotNo = nslot;
+                            next.SetActive(hasMore);
                             break;
                         }
                     }
                     if (row >= max) break;
                 }
             }
-            else
+            if (row == 0 && page == 0)
             {
                 lines[0].transform.localPosition = new Vector3(-125f, top - 10f - row * 20, 0f);
                 lines[0].SetActive(true);
+                Row(0, false);
                 line++;
                 row++;
+                names[1].SetActive(true);
                 names[1].GetComponent<Text>().text = "No Interstellar Logistics Station".Translate();
                 icons[1].SetActive(false); counts[1].SetActive(false); logics[1].SetActive(false);
                 row++;

@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.1.14
+
+- **Multifunction**: updated test target to `4.0.9` (the `"背包"` inventory button label transpiler remains unchanged).
+- Replicator shared-stock input counts: binds `BasicModPack.ChainRecipes.PredictInputDisplay` so recipe inputs allocate direct carried stock across all siblings before counting chained inputs — fixing cases where shared ingredients caused every input to show grey (e.g. `3 / 994 / 2`) while the Craft button stayed disabled. Also floors displayed batch counts and `DSPReplicatorPlus` buttons (including `headMax` / `endMax`) against native `MechaForge.PredictTaskCount` so an enabled Craft button can never display a `0` badge or false red input count.
+- Replicator multi-recipe totals: added `[Fixes] ReplicatorMultiRecipeCount` (`true` by default). When `BUG_BasicModPack` (`1.2.3+`) and `BUG_ModsPatch` (`1.0.11+`, `[ReplicatorPlus] MultiRecipeChain`) are active, the craftable count above the Craft button, the obtainable count under each input icon, and `DSPReplicatorPlus` amount buttons (`1..500`, including 1-per-batch recipes, evaluated separately for `to end` vs `to head` without trailing queue leftovers) now reflect the full sequential multi-round total across all unlocked alternative chain recipes and leftover byproducts (bound quietly via cached delegates with graceful single-round fallback).
+- Kept `QueueStamp` structural (plus `ChainRecipes.QueueChangeSeq` on explicit `AddTask` calls) so ongoing craft `count--` tick-downs respect the 20-frame refresh interval instead of re-simulating every completed item; skipped redundant multi-round calls when single-round count is `0` or when `extraItems` is empty for `to head`.
+
+## 1.1.13
+
+- Replicator input counts: include active unlocked logistics delivery slots (`player.deliveryPackage`) when `DeliverySlotsTweaks` (`UseLogisticSlots`) is enabled, fixing red `0` counts shown for craftable items stored in delivery slots (e.g. Optical Grating Crystal, Hydrogen).
+- Replicator counts (`Stock`, `Most`, and `DSPReplicatorPlus` button states): clamp negative `extraItems`, capture `handcraftProductCount` before running `PredictTaskCount`, restore `bottleneckItems` in `try/finally`, and invalidate the 15-frame caches immediately whenever the forge queue changes.
+
+## 1.1.12
+
+- LaserClearing: use a Unity lifetime check when detecting a destroyed toggle button after UI rebuilds.
+- Tech tree / item tips / replicator stock caches: prune only destroyed Unity objects instead of clearing live nodes' original font sizes.
+- Replicator: rebuild cached predict-frame rects after UI rebuild, guard null `MechaForge` / `bottleneckItems`, and use 64-bit multiplication in `Items` to avoid overflow.
+- DSPAllPlanetInfo rows: clear row 0 when `factory == null`, enable `names[1]` on planets with zero interstellar stations (including PLS-only planets), look ahead before showing the Next button to avoid empty trailing pages, and use a Unity null check for `infoWindow`.
+- New game slider input: reject `NaN`, `Infinity`, and float-overflow values in `Parse`.
+- Galactic Scale: update `starCountSlider` via `SetValueWithoutNotify` instead of removing the listener.
+- UXAssist starmap filter: prevent duplicate backdrop/event subscriptions on repeated init and keep sorting order below the escape menu canvas.
+- UniverseGenTweaks: reuse layout scratch arrays across frames.
+- Plugin: make `bug.dsp.modspatch` a runtime `SoftDependency`, give each fix its own `Harmony` instance with rollback on error, and unpatch cleanly in `OnDestroy()`. Quiet `Plugin.FindType` lookup in `MultifunctionFix.ScreenLimit`.
+
 ## 1.1.11
 
 - Galactic Scale: 2.80.9 fixes the planet details panel layout itself. The panel fix now checks for that and is skipped when Galactic Scale already has it; it still applies to older Galactic Scale versions. The new game screen fixes are unchanged.

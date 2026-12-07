@@ -17,6 +17,8 @@ namespace BUG_UIFix
         static Transform settingsParent, darkFogRow, detailButton;
         static Vector3 rowOrigin, detailOffset;
         static Transform[] rows;
+        static float[] topBuf, bottomBuf, yBuf;
+        static bool[] visibleBuf;
 
         public static string Apply(Harmony harmony)
         {
@@ -63,21 +65,25 @@ namespace BUG_UIFix
         static void Update()
         {
             if (rows == null || starCountRow == null || !starCountRow.gameObject.activeSelf) return;
-            var top = new float[rows.Length];
-            var bottom = new float[rows.Length];
-            var visible = new bool[rows.Length];
-            var y = new float[rows.Length];
-            for (int i = 0; i < rows.Length; i++)
+            int len = rows.Length;
+            if (topBuf == null || topBuf.Length != len)
+            {
+                topBuf = new float[len];
+                bottomBuf = new float[len];
+                visibleBuf = new bool[len];
+                yBuf = new float[len];
+            }
+            for (int i = 0; i < len; i++)
             {
                 var row = rows[i] as RectTransform;
-                visible[i] = row != null && row.gameObject.activeSelf;
-                if (!visible[i]) continue;
-                top[i] = row.rect.yMax;
-                bottom[i] = row.rect.yMin;
+                visibleBuf[i] = row != null && row.gameObject.activeSelf;
+                if (!visibleBuf[i]) continue;
+                topBuf[i] = row.rect.yMax;
+                bottomBuf[i] = row.rect.yMin;
             }
-            Layout(rowOrigin.y, starCountRow.rect.yMin, top, bottom, visible, y);
-            for (int i = 0; i < rows.Length; i++)
-                if (visible[i]) rows[i].position = settingsParent.TransformPoint(new Vector3(rowOrigin.x, y[i], rowOrigin.z));
+            Layout(rowOrigin.y, starCountRow.rect.yMin, topBuf, bottomBuf, visibleBuf, yBuf);
+            for (int i = 0; i < len; i++)
+                if (visibleBuf[i]) rows[i].position = settingsParent.TransformPoint(new Vector3(rowOrigin.x, yBuf[i], rowOrigin.z));
             if (detailButton != null && darkFogRow != null && !detailButton.IsChildOf(darkFogRow))
                 detailButton.position = darkFogRow.TransformPoint(detailOffset);
         }

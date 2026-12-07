@@ -22,6 +22,7 @@ namespace BUG_UIFix
 
         class State { public float Room = -1f; public int BaseSize; public string Text; public float Scale; }
         static readonly Dictionary<UITechNode, State> states = new Dictionary<UITechNode, State>();
+        static readonly List<UITechNode> deadNodes = new List<UITechNode>();
 
         static void Postfix(UITechNode __instance)
         {
@@ -29,7 +30,13 @@ namespace BUG_UIFix
             if (title == null || !title.enabled) return;
             if (!states.TryGetValue(__instance, out var s))
             {
-                if (states.Count > 4000) states.Clear();  // trees rebuilt many times: forget the old nodes
+                if (states.Count > 512)
+                {
+                    deadNodes.Clear();
+                    foreach (var k in states.Keys) if (k == null) deadNodes.Add(k);
+                    for (int i = 0; i < deadNodes.Count; i++) states.Remove(deadNodes[i]);
+                    deadNodes.Clear();
+                }
                 states[__instance] = s = new State { BaseSize = title.fontSize };
             }
             float scale = title.rectTransform.localScale.x;

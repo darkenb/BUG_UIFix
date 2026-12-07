@@ -8,7 +8,7 @@ This mod only fixes and clarifies what is shown; it changes no gameplay and cont
 
 ## Game: replicator count
 
-The number above the replicator's craft button counted batches, while a recipe can make several items per batch. A recipe that makes 8 per batch with materials for 285 batches showed 285; it now shows 2280, the items the queue would make, and a number longer than the game's ">999" widens its frame. The game stopped counting at ">999"; the real most is shown now, up to 99999 batches. A recipe with several products shows batches, as the queue does. Each input in the recipe tree also shows how many of it you can get, under its icon (red when it is less than one batch): what the inventory holds plus what the replicator can make of it from your inventory when it is missing (chain production), so an input made along the way no longer shows a red 0. This fix is for the game itself, so it applies with or without the other mods.
+The number above the replicator's craft button counted batches, while a recipe can make several items per batch. A recipe that makes 8 per batch with materials for 285 batches showed 285; it now shows 2280, the items the queue would make, and a number longer than the game's ">999" widens its frame. The game stopped counting at ">999"; the real most is shown now, up to 99999 batches. A recipe with several products shows batches, as the queue does. Each input in the recipe tree also shows how many of it you can get, under its icon (red when it is less than one batch): what the inventory holds, active unlocked logistics delivery slots (when `DeliverySlotsTweaks` enables `UseLogisticSlots`), positive queue leftovers, plus what chain production can make from them, so an input made along the way or stored in delivery slots no longer shows a red 0. When `BUG_BasicModPack` (`1.2.3+`) and `BUG_ModsPatch` (`1.0.11+`, `MultiRecipeChain`) are active, the craftable count, input totals and `DSPReplicatorPlus` buttons (`to end` vs `to head` separately) reflect the full multi-round total across sequential alternative chain recipes and leftover byproducts. This fix is for the game itself, so it applies with or without the other mods.
 
 ## Game: window order
 
@@ -76,7 +76,7 @@ The mecha window and the tech tree showed the game's drone speed, not the one Me
 
 ## DSPReplicatorPlus: amount buttons
 
-The 1 ... 500 buttons counted batches while the count above them shows items: with 224 shown for a recipe that makes 8 per batch (28 batches), 50 and 100 stayed off. For a recipe that makes several of one item a button now adds that many items, rounded up to whole batches (50 at 8 per batch adds 56), and is on when the count reaches it. MAX is unchanged. Off together with `ReplicatorCountItems`.
+The 1 ... 500 buttons counted batches while the count above them shows items: with 224 shown for a recipe that makes 8 per batch (28 batches), 50 and 100 stayed off. For a recipe that makes several of one item a button now adds that many items, rounded up to whole batches (50 at 8 per batch adds 56), and is on when the count reaches it. When `ReplicatorMultiRecipeCount` is active alongside `BUG_BasicModPack` and `BUG_ModsPatch`, button availability also accounts for sequential alternative chain recipes (including 1-per-batch recipes), evaluated separately for `to end` (with queue leftovers) and `to head` (without trailing queue leftovers). MAX is unchanged.
 
 ## Rebind Build Bar: reset button
 
@@ -93,6 +93,7 @@ Section `Fixes`: one switch per fix, all on by default. Turn one off to keep tha
 | `ReplicatorCountItems` | Replicator count in items for one-product recipes; DSPReplicatorPlus 1 ... 500 buttons count items too |
 | `ReplicatorCountNoLimit` | Replicator count without the >999 limit |
 | `ReplicatorInventoryCounts` | Inventory counts under the recipe inputs |
+| `ReplicatorMultiRecipeCount` | Replicator count, input totals and DSPReplicatorPlus buttons across sequential alternative chain recipes |
 | `WindowOrder` | Building, replicator and mecha windows open in front of the inventory |
 | `TipNames` | Long tip names fit their line |
 | `TechTreeNames` | Long tech names fit the tree |
@@ -116,7 +117,7 @@ Section `DSPAllPlanetInfo`:
 ## Compatibility
 
 - Needs only BepInEx and BUG_ModsPatch. Install it next to any of these mods; fixes for mods you do not have are skipped.
-- Written against DSPAllPlanetInfo 1.1.14, Galactic Scale 2.81.6, UXAssist 1.6.5, PlanetFinder 1.3.2, Multifunction 4.0.8, LaserClearing 1.0.8, DSPBigInventory 1.0.8, UniverseGenTweaks 1.2.12, MechaDronesTweaks 1.1.5 and Rebind Build Bar 1.0.7. If a later version changes the parts a fix needs, or already contains the fix, that fix is skipped and the BepInEx log says so; the other fixes still apply.
+- Written against DSPAllPlanetInfo 1.1.14, Galactic Scale 2.81.6, UXAssist 1.6.5, PlanetFinder 1.3.2, Multifunction 4.0.9, LaserClearing 1.0.8, DSPBigInventory 1.0.8, UniverseGenTweaks 1.2.12, MechaDronesTweaks 1.1.5 and Rebind Build Bar 1.0.7. If a later version changes the parts a fix needs, or already contains the fix, that fix is skipped and the BepInEx log says so; the other fixes still apply.
 
 ## Licences
 

@@ -67,8 +67,7 @@ namespace BUG_UIFix
         private static void ShowRequestedStarCount(UIGalaxySelect __instance, GalaxyData galaxy)
         {
             if (galaxy?.stars == null || galaxy.starCount <= 0) return;
-            __instance.starCountSlider.onValueChanged.RemoveListener(__instance.OnStarCountSliderValueChange);
-            __instance.starCountSlider.value = galaxy.starCount;
+            __instance.starCountSlider.SetValueWithoutNotify(galaxy.starCount);
             __instance.starCountText.text = galaxy.starCount.ToString();
         }
 

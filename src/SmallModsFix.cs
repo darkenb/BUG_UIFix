@@ -57,10 +57,10 @@ namespace BUG_UIFix
                 if (!looked)
                 {
                     looked = true;
-                    Type type = AccessTools.TypeByName("DSPBigInventory.ScreenLimits");
+                    Type type = Plugin.FindType("DSPBigInventory.ScreenLimits");
                     if (type == null)
                     {
-                        type = AccessTools.TypeByName("ModsPatch.BigInventory.ScreenLimits");
+                        type = Plugin.FindType("ModsPatch.BigInventory.ScreenLimits");
                         active = type == null ? null : AccessTools.Field(type, "Active");
                         if (active == null) return false;
                     }
@@ -96,7 +96,8 @@ namespace BUG_UIFix
 
         static void BeforeButton()
         {
-            if (button.GetValue(null) == null) status.SetValue(null, Enum.ToObject(status.FieldType, 0));  // ButtonStatus.None
+            object val = button.GetValue(null);
+            if (val == null || (val is UnityEngine.Object uo && uo == null)) status.SetValue(null, Enum.ToObject(status.FieldType, 0));  // ButtonStatus.None
         }
     }
 }

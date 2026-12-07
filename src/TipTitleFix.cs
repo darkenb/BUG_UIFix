@@ -17,12 +17,23 @@ namespace BUG_UIFix
         }
 
         static readonly Dictionary<Text, int> baseSizes = new Dictionary<Text, int>();  // tips are reused, a few at most
+        static readonly List<Text> deadTitles = new List<Text>();
 
         static void Postfix(UIItemTip __instance)
         {
             var title = __instance.nameText;
             if (title == null) return;
-            if (!baseSizes.TryGetValue(title, out int size)) baseSizes[title] = size = title.fontSize;
+            if (!baseSizes.TryGetValue(title, out int size))
+            {
+                if (baseSizes.Count > 64)
+                {
+                    deadTitles.Clear();
+                    foreach (var k in baseSizes.Keys) if (k == null) deadTitles.Add(k);
+                    for (int i = 0; i < deadTitles.Count; i++) baseSizes.Remove(deadTitles[i]);
+                    deadTitles.Clear();
+                }
+                baseSizes[title] = size = title.fontSize;
+            }
             var settings = title.GetGenerationSettings(Vector2.zero);
             settings.fontSize = size;
             settings.scaleFactor = 1f;

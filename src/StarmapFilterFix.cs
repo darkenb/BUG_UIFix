@@ -36,22 +36,37 @@ namespace BUG_UIFix
             try
             {
                 Type filter = AccessTools.TypeByName("UXAssist.Functions.UI.StarmapFilterUI");
-                toggler = (Component)AccessTools.Field(filter, "StarmapFilterToggler").GetValue(null);
-                if (toggler == null) return;
+                Component nextToggler = (Component)AccessTools.Field(filter, "StarmapFilterToggler").GetValue(null);
+                if (nextToggler == null) return;
+                if (nextToggler == toggler && backdrop != null) return;
+                if (toggler != null)
+                {
+                    try { toggler.GetType().GetEvent("OnChecked")?.RemoveEventHandler(toggler, (Action)Toggled); }
+                    catch (Exception) { }
+                }
+                toggler = nextToggler;
                 checkedProperty = AccessTools.Property(toggler.GetType(), "Checked").ThrowIfMissing("MyCheckButton.Checked");
                 EventInfo onChecked = toggler.GetType().GetEvent("OnChecked").ThrowIfMissing("MyCheckButton.OnChecked");
 
                 // Behind the planet-type list: 24 below the icon row, 150 wide buttons at x 24, rows down to 402.
-                var rect = (RectTransform)new GameObject("bug-uifix-filter-bg", typeof(RectTransform)).transform;
-                rect.SetParent(toggler.transform.parent, false);
-                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
-                rect.anchoredPosition3D = new Vector3(0f, -24f, 0f);
-                rect.sizeDelta = new Vector2(176f, 382f);
-                rect.SetAsFirstSibling();
-                Image image = rect.gameObject.AddComponent<Image>();
-                image.color = new Color(0.02f, 0.05f, 0.09f, 0.96f);
-                image.raycastTarget = true;   // clicks between the buttons stay in the filter
-                backdrop = rect.gameObject;
+                Transform existing = toggler.transform.parent.Find("bug-uifix-filter-bg");
+                if (existing != null)
+                {
+                    backdrop = existing.gameObject;
+                }
+                else
+                {
+                    var rect = (RectTransform)new GameObject("bug-uifix-filter-bg", typeof(RectTransform)).transform;
+                    rect.SetParent(toggler.transform.parent, false);
+                    rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+                    rect.anchoredPosition3D = new Vector3(0f, -24f, 0f);
+                    rect.sizeDelta = new Vector2(176f, 382f);
+                    rect.SetAsFirstSibling();
+                    Image image = rect.gameObject.AddComponent<Image>();
+                    image.color = new Color(0.02f, 0.05f, 0.09f, 0.96f);
+                    image.raycastTarget = true;   // clicks between the buttons stay in the filter
+                    backdrop = rect.gameObject;
+                }
                 backdrop.SetActive(false);
 
                 // A canvas of its own sorts above panels that sit later in the hierarchy or have their own canvas; it needs its own raycaster.
@@ -78,12 +93,19 @@ namespace BUG_UIFix
                 if (canvas == null) return;
                 if (open)
                 {
+                    var uiGame = UIRoot.instance?.uiGame;
+                    if (uiGame == null) return;
+                    Transform esc = uiGame.escMenu != null ? uiGame.escMenu.transform : null;
+                    Canvas escCanvas = esc != null ? esc.GetComponentInParent<Canvas>() : null;
+                    int cap = escCanvas != null && escCanvas.overrideSorting ? escCanvas.sortingOrder - 1 : int.MaxValue;
                     int top = 0;
-                    foreach (Canvas other in UIRoot.instance.uiGame.GetComponentsInChildren<Canvas>(true))
-                        if (other != canvas) top = Math.Max(top, other.sortingOrder);
-                    foreach (Canvas root in UIRoot.instance.uiGame.GetComponentsInParent<Canvas>(true)) top = Math.Max(top, root.sortingOrder);
+                    foreach (Canvas other in uiGame.GetComponentsInChildren<Canvas>(true))
+                        if (other != canvas && other != escCanvas && (esc == null || !other.transform.IsChildOf(esc)))
+                            top = Math.Max(top, other.sortingOrder);
+                    foreach (Canvas root in uiGame.GetComponentsInParent<Canvas>(true))
+                        if (root != escCanvas) top = Math.Max(top, root.sortingOrder);
                     canvas.overrideSorting = true;
-                    canvas.sortingOrder = top + 1;
+                    canvas.sortingOrder = Math.Min(top + 1, cap);
                 }
                 else canvas.overrideSorting = false;
             }

@@ -85,7 +85,9 @@ namespace BUG_UIFix
         public static float? Parse(string text, float scale, float min, float max, bool whole)
         {
             if (!float.TryParse((text ?? "").Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out float shown)) return null;
+            if (float.IsNaN(shown) || float.IsInfinity(shown)) return null;
             float value = shown * scale;
+            if (float.IsNaN(value) || float.IsInfinity(value)) return null;
             if (whole) value = Mathf.Round(value);
             return Mathf.Clamp(value, min, max);
         }
