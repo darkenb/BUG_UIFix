@@ -117,7 +117,7 @@ Section `DSPAllPlanetInfo`:
 ## Compatibility
 
 - Needs only BepInEx and BUG_ModsPatch. Install it next to any of these mods; fixes for mods you do not have are skipped.
-- Written against DSPAllPlanetInfo 1.1.14, Galactic Scale 2.81.6, UXAssist 1.6.5, PlanetFinder 1.3.2, Multifunction 4.0.9, LaserClearing 1.0.8, DSPBigInventory 1.0.8, UniverseGenTweaks 1.2.12, MechaDronesTweaks 1.1.5 and Rebind Build Bar 1.0.7. If a later version changes the parts a fix needs, or already contains the fix, that fix is skipped and the BepInEx log says so; the other fixes still apply.
+- Written against DSPAllPlanetInfo 1.1.14, Galactic Scale 2.81.6, UXAssist 1.6.5, PlanetFinder 1.3.3, Multifunction 4.0.9, LaserClearing 1.0.8, DSPBigInventory 1.0.8, UniverseGenTweaks 1.2.12, MechaDronesTweaks 1.1.5 and Rebind Build Bar 1.0.7. If a later version changes the parts a fix needs, or already contains the fix, that fix is skipped and the BepInEx log says so; the other fixes still apply.
 
 ## Licences
 
