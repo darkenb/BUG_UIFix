@@ -38,9 +38,13 @@ Galactic Scale makes room in the planet panel for its "Planetary Radius" row, bu
 
 ## Galactic Scale: new game screen
 
-Changing a setting while a star system was open on the new game screen made a new galaxy, but the system's planet and star panels stayed open over it. The screen now goes back to the galaxy view with the new galaxy.
+Galactic Scale 2.81.8 closes the old system panels when rebuilding the preview. UIFix leaves this transition to Galactic Scale.
 
 The star count slider jumped back to a lower number after it was released: Galactic Scale showed only the primary stars, while its binary companions count toward the star count. It now shows the star count of the galaxy, the number that was chosen.
+
+## UXAssist station tips
+
+When quitting the game, UXAssist could try to hide a station panel already destroyed by Unity. UIFix clears the stale reference before UXAssist recycles the tips.
 
 ## UXAssist: starmap filter
 
@@ -100,6 +104,7 @@ Section `Fixes`: one switch per fix, all on by default. Turn one off to keep tha
 | `NewGameTypedValues` | Typed values on the new game screen |
 | `DSPAllPlanetInfo` | Interstellar Logistics window |
 | `GalacticScale` | Galactic Scale planet panel and new game screen |
+| `UXAssistStationTips` | Handle destroyed station panels on exit |
 | `UXAssistStarmapFilter` | UXAssist starmap filter on top |
 | `PlanetFinderButtons` | PlanetFinder resource filter buttons |
 | `MultifunctionInventoryButton` | Multifunction inventory button |
@@ -117,7 +122,7 @@ Section `DSPAllPlanetInfo`:
 ## Compatibility
 
 - Needs only BepInEx and BUG_ModsPatch. Install it next to any of these mods; fixes for mods you do not have are skipped.
-- Written against DSPAllPlanetInfo 1.1.14, Galactic Scale 2.81.6, UXAssist 1.6.5, PlanetFinder 1.3.3, Multifunction 4.0.9, LaserClearing 1.0.8, DSPBigInventory 1.0.8, UniverseGenTweaks 1.2.12, MechaDronesTweaks 1.1.5 and Rebind Build Bar 1.0.7. If a later version changes the parts a fix needs, or already contains the fix, that fix is skipped and the BepInEx log says so; the other fixes still apply.
+- Written against DSPAllPlanetInfo 1.1.14, Galactic Scale 2.81.8, UXAssist 1.6.5, PlanetFinder 1.3.3, Multifunction 4.0.10, LaserClearing 1.0.8, DSPBigInventory 1.0.8, UniverseGenTweaks 1.2.12, MechaDronesTweaks 1.1.5 and Rebind Build Bar 1.0.7. If a later version changes the parts a fix needs, or already contains the fix, that fix is skipped and the BepInEx log says so; the other fixes still apply.
 
 ## Licences
 

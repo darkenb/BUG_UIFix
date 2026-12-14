@@ -5,15 +5,15 @@ using BepInEx.Logging;
 using HarmonyLib;
 using System.Reflection;
 
-[assembly: AssemblyVersion("1.1.14.0")]
-[assembly: AssemblyFileVersion("1.1.14.0")]
+[assembly: AssemblyVersion("1.1.16.0")]
+[assembly: AssemblyFileVersion("1.1.16.0")]
 [assembly: AssemblyTitle("BUG_UIFix")]
 
 namespace BUG_UIFix
 {
     // UI fixes for other mods (and one in the game itself: the replicator count), applied with Harmony. Each fix runs only when its mod is loaded and does not already
     // contain the fix; a missing mod or a changed member only skips that fix (logged), the others still apply.
-    [BepInPlugin(Guid, "BUG_UIFix", "1.1.14")]
+    [BepInPlugin(Guid, "BUG_UIFix", "1.1.16")]
     [BepInDependency("bug.dsp.modspatch", BepInDependency.DependencyFlags.SoftDependency)]  // optional logic half and BigInventory screen limit
     [BepInDependency("bug.dsp.basicmodpack", BepInDependency.DependencyFlags.SoftDependency)]  // optional multi-round chain recipe simulation
     [BepInDependency(AllPlanetInfoFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
@@ -53,6 +53,8 @@ namespace BUG_UIFix
                 Run("DSPAllPlanetInfo rows", h => AllPlanetInfoRowsFix.Apply(h));
             }
             if (Fix("GalacticScale", "Galactic Scale: planet panel spacing and background, the new galaxy shown after a setting change, the star count slider keeps its value.")) Run("Galactic Scale", h => GalacticScaleFix.Apply(h));
+            if (Fix("UXAssistStationTips", "Ignore a destroyed UXAssist station tooltip root during cleanup."))
+                Run("UXAssistStationTips", StationTipFix.Apply);
             if (Fix("UXAssistStarmapFilter", "UXAssist: the open starmap filter is drawn above the other starmap panels.")) Run("UXAssist", h => StarmapFilterFix.Apply(h));
             if (Fix("PlanetFinderButtons", "PlanetFinder: filter buttons for every vein, liquid and gas in the loaded game, wrapping onto more rows.")) Run("PlanetFinder", h => PlanetFinderFix.Apply(h));
             if (Fix("MultifunctionInventoryButton", "Multifunction: the inventory button shows the inventory size and the screen limit.")) Run("Multifunction", h => MultifunctionFix.Apply(h));
@@ -63,10 +65,15 @@ namespace BUG_UIFix
             if (Fix("MechaDronesTweaksSpeed", "MechaDronesTweaks: the mecha window and tech tree show the modded drone speed.")) Run("MechaDronesTweaks", h => MechaDronesTweaksFix.Apply(h));
         }
 
+        private bool quitting;
+        private void OnApplicationQuit() => quitting = true;
+
         private void OnDestroy()
         {
             for (int i = harmonies.Count - 1; i >= 0; i--)
             {
+                // UXAssist.OnDestroy can run after this plugin during application shutdown.
+                if (quitting && harmonies[i].Id == Guid + ".uxassiststationtips") continue;
                 try { harmonies[i].UnpatchSelf(); }
                 catch (Exception) { }
             }

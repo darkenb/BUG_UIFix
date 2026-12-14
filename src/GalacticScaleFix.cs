@@ -1,8 +1,6 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using UnityEngine;
 
@@ -27,38 +25,7 @@ namespace BUG_UIFix
                 harmony.Patch(AccessTools.Method(typeof(UIPlanetDetail), "SetResCount"), postfix: new HarmonyMethod(typeof(GalacticScaleFix), nameof(SetResCount)) { priority = Priority.Last });
             // First: before GS's own postfix adds the slider listener back, so setting the value does not regenerate.
             harmony.Patch(AccessTools.Method(typeof(UIGalaxySelect), "UpdateUIDisplay"), postfix: new HarmonyMethod(typeof(GalacticScaleFix), nameof(ShowRequestedStarCount)) { priority = Priority.First });
-            // Our local Galactic Scale build already returns to the galaxy view itself.
-            if (Plugin.HasMember(Plugin.FindType("GalacticScale.Modeler"), "CancelPendingScans")) return panel;
-            Type display = AccessTools.TypeByName("GalacticScale.SystemDisplay").ThrowIfMissing("GalacticScale.SystemDisplay");
-            inGalaxySelect = AccessTools.Field(display, "inGalaxySelect").ThrowIfMissing("SystemDisplay.inGalaxySelect");
-            showStarCount = AccessTools.Method(display, "ShowStarCount").ThrowIfMissing("SystemDisplay.ShowStarCount");
-            Type select = AccessTools.TypeByName("GalacticScale.PatchOnUIGalaxySelect").ThrowIfMissing("GalacticScale.PatchOnUIGalaxySelect");
-            harmony.Patch(AccessTools.Method(select, "SetStarmapGalaxy").ThrowIfMissing("PatchOnUIGalaxySelect.SetStarmapGalaxy"),
-                transpiler: new HarmonyMethod(typeof(GalacticScaleFix), nameof(AfterGalaxySet)));
-            return panel + "; a new galaxy preview shows the galaxy view";
-        }
-
-        // Changing a setting while a star system was open on the new game screen made a new galaxy but left the system's
-        // planet and star panels open over it. After GS stores the new galaxy in the map, the galaxy view is shown.
-        static FieldInfo inGalaxySelect;
-        static MethodInfo showStarCount;
-
-        static IEnumerable<CodeInstruction> AfterGalaxySet(IEnumerable<CodeInstruction> instructions)
-        {
-            var code = new List<CodeInstruction>(instructions);
-            Func<CodeInstruction, bool> store = c => c.operand is MethodInfo m && m.DeclaringType == typeof(UIVirtualStarmap) && m.Name == "set_galaxyData";
-            int at = code.FindIndex(c => store(c));
-            if (at < 0 || code.FindIndex(at + 1, c => store(c)) >= 0) throw new InvalidOperationException("galaxy store in SetStarmapGalaxy not found once");
-            code.Insert(at + 1, new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(GalacticScaleFix), nameof(ShowGalaxyView))));
-            return code;
-        }
-
-        public static void ShowGalaxyView()
-        {
-            if (!(bool)inGalaxySelect.GetValue(null)) return;
-            UIRoot.instance.uiGame.planetDetail.gameObject.SetActive(false);
-            UIRoot.instance.uiGame.starDetail.gameObject.SetActive(false);
-            showStarCount.Invoke(null, null);
+            return panel + "; star count includes companions";
         }
 
         // GS sets the star count slider to the galaxy's primary stars after each preview, but its generator counts binary

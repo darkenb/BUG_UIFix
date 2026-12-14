@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.16
+
+- Prevent a NullReferenceException when UXAssist 1.6.5 hides a destroyed station panel during shutdown.
+
+## 1.1.15
+
+- Galactic Scale 2.81.7 restores the galaxy view itself. Removed the preview reset patch and kept the total star count display for binary systems.
+
 ## 1.1.14
 
 - **Multifunction**: updated test target to `4.0.9` (the `"背包"` inventory button label transpiler remains unchanged).
