@@ -5,15 +5,15 @@ using BepInEx.Logging;
 using HarmonyLib;
 using System.Reflection;
 
-[assembly: AssemblyVersion("1.1.16.0")]
-[assembly: AssemblyFileVersion("1.1.16.0")]
+[assembly: AssemblyVersion("1.1.17.0")]
+[assembly: AssemblyFileVersion("1.1.17.0")]
 [assembly: AssemblyTitle("BUG_UIFix")]
 
 namespace BUG_UIFix
 {
     // UI fixes for other mods (and one in the game itself: the replicator count), applied with Harmony. Each fix runs only when its mod is loaded and does not already
     // contain the fix; a missing mod or a changed member only skips that fix (logged), the others still apply.
-    [BepInPlugin(Guid, "BUG_UIFix", "1.1.16")]
+    [BepInPlugin(Guid, "BUG_UIFix", "1.1.17")]
     [BepInDependency("bug.dsp.modspatch", BepInDependency.DependencyFlags.SoftDependency)]  // optional logic half and BigInventory screen limit
     [BepInDependency("bug.dsp.basicmodpack", BepInDependency.DependencyFlags.SoftDependency)]  // optional multi-round chain recipe simulation
     [BepInDependency(AllPlanetInfoFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]

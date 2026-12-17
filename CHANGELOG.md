@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.17
+
+- New game screen: the game's new Vegetation Damage and Environmental Hazards rows are stacked with the other setting rows instead of drawn over the Dark Fog rows.
+- The metadata multiplier's tip button moves with its row instead of staying among the toggles.
+- Astral's difficulty button sits in the Fast Start row, right of its tip button.
+
 ## 1.1.16
 
 - Prevent a NullReferenceException when UXAssist 1.6.5 hides a destroyed station panel during shutdown.

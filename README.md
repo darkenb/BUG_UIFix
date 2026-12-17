@@ -72,7 +72,7 @@ A small text box sits at the right end of the star count slider (and of Universe
 
 ## UniverseGenTweaks: new game settings
 
-UniverseGenTweaks adds four sliders to the new game screen. Together with GenesisBook and other mods that add rows there, settings were drawn on top of each other, and the Dark Fog details button was left behind. All setting rows are now stacked under each other with even spacing; hidden options take no space.
+UniverseGenTweaks adds four sliders to the new game screen. Together with GenesisBook and other mods that add rows there, settings were drawn on top of each other, and the Dark Fog details button was left behind. All setting rows are now stacked under each other with even spacing; hidden options take no space. Astral's difficulty button sits in the Fast Start row.
 
 ## MechaDronesTweaks: drone speed display
 
