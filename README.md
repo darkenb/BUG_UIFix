@@ -86,6 +86,10 @@ The 1 ... 500 buttons counted batches while the count above them shows items: wi
 
 The reset button above the left end of the build bar covered the first slot's item count. It now sits just left of the slots.
 
+## StatsUITweaks: toolbar controls
+
+Since the game's dashboard header, the band above the statistics toolbar is thin: StatsUITweaks' Display /s and Extend Graph boxes, time slider and planet search reached into the header, and its locate button hung past the window's right edge. The toolbar now moves as one group with all of these and the search field's magnifier: 10% smaller, centred in the band on the favourite stars' line, 10 units from the window's right edge.
+
 ## Settings
 
 `BepInEx/config/bug.dsp.uifix.cfg`, also shown in Gale's and r2modman's config editor. The file is written the first time the game starts with this version.
@@ -113,6 +117,7 @@ Section `Fixes`: one switch per fix, all on by default. Turn one off to keep tha
 | `UniverseGenTweaksRows` | UniverseGenTweaks setting rows |
 | `MechaDronesTweaksSpeed` | MechaDronesTweaks drone speed display |
 | `RebindBuildBarResetButton` | Rebind Build Bar reset button position |
+| `StatsUITweaksToolbar` | StatsUITweaks toolbar controls inside the statistics window |
 
 Section `DSPAllPlanetInfo`:
 
@@ -122,11 +127,11 @@ Section `DSPAllPlanetInfo`:
 ## Compatibility
 
 - Needs only BepInEx and BUG_ModsPatch. Install it next to any of these mods; fixes for mods you do not have are skipped.
-- Written against DSPAllPlanetInfo 1.1.14, Galactic Scale 2.81.10, UXAssist 1.6.5, PlanetFinder 1.3.3, Multifunction 4.0.10, LaserClearing 1.0.8, DSPBigInventory 1.0.8, UniverseGenTweaks 1.2.12, MechaDronesTweaks 1.1.5 and Rebind Build Bar 1.0.7. If a later version changes the parts a fix needs, or already contains the fix, that fix is skipped and the BepInEx log says so; the other fixes still apply.
+- Written against DSPAllPlanetInfo 1.1.14, Galactic Scale 2.81.10, UXAssist 1.6.5, PlanetFinder 1.3.3, Multifunction 4.0.10, LaserClearing 1.0.8, DSPBigInventory 1.0.8, UniverseGenTweaks 1.2.12, MechaDronesTweaks 1.1.5, Rebind Build Bar 1.0.7 and StatsUITweaks 1.6.16. If a later version changes the parts a fix needs, or already contains the fix, that fix is skipped and the BepInEx log says so; the other fixes still apply.
 
 ## Licences
 
-BUG_UIFix is MIT licensed. It contains no code, DLLs, images or other files of the mods it fixes; every fix is a Harmony patch that runs while the game runs. The fixed mods stay under their own terms: UXAssist, UniverseGenTweaks and MechaDronesTweaks (Soar Qin), LaserClearing (starfi5h): MIT; PlanetFinder (hetima): Unlicense; Galactic Scale: CC0; Multifunction (blacksnipebiu), DSPAllPlanetInfo and DSPBigInventory (appuns), Rebind Build Bar (kremnev8): no licence published, only patched at runtime. These fixes are not made or endorsed by the authors of those mods.
+BUG_UIFix is MIT licensed. It contains no code, DLLs, images or other files of the mods it fixes; every fix is a Harmony patch that runs while the game runs. The fixed mods stay under their own terms: UXAssist, UniverseGenTweaks and MechaDronesTweaks (Soar Qin), LaserClearing (starfi5h): MIT; StatsUITweaks (starfi5h): only patched at runtime; PlanetFinder (hetima): Unlicense; Galactic Scale: CC0; Multifunction (blacksnipebiu), DSPAllPlanetInfo and DSPBigInventory (appuns), Rebind Build Bar (kremnev8): no licence published, only patched at runtime. These fixes are not made or endorsed by the authors of those mods.
 
 ## Building from source
 

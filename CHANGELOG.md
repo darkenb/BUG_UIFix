@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.18
+
+- StatsUITweaks: the statistics toolbar with its Display /s, Extend Graph, time slider, planet search, locate button and the search field's magnifier is 10% smaller and centred as one group in the band under the header, 10 units from the window's right edge, instead of reaching into the header and past the right edge.
+
 ## 1.1.17
 
 - New game screen: the game's new Vegetation Damage and Environmental Hazards rows are stacked with the other setting rows instead of drawn over the Dark Fog rows.

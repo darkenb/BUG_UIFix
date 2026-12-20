@@ -5,15 +5,15 @@ using BepInEx.Logging;
 using HarmonyLib;
 using System.Reflection;
 
-[assembly: AssemblyVersion("1.1.17.0")]
-[assembly: AssemblyFileVersion("1.1.17.0")]
+[assembly: AssemblyVersion("1.1.18.0")]
+[assembly: AssemblyFileVersion("1.1.18.0")]
 [assembly: AssemblyTitle("BUG_UIFix")]
 
 namespace BUG_UIFix
 {
     // UI fixes for other mods (and one in the game itself: the replicator count), applied with Harmony. Each fix runs only when its mod is loaded and does not already
     // contain the fix; a missing mod or a changed member only skips that fix (logged), the others still apply.
-    [BepInPlugin(Guid, "BUG_UIFix", "1.1.17")]
+    [BepInPlugin(Guid, "BUG_UIFix", "1.1.18")]
     [BepInDependency("bug.dsp.modspatch", BepInDependency.DependencyFlags.SoftDependency)]  // optional logic half and BigInventory screen limit
     [BepInDependency("bug.dsp.basicmodpack", BepInDependency.DependencyFlags.SoftDependency)]  // optional multi-round chain recipe simulation
     [BepInDependency(AllPlanetInfoFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
@@ -27,6 +27,7 @@ namespace BUG_UIFix
     [BepInDependency(MechaDronesTweaksFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(ReplicatorPlusFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(RebindBuildBarFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(StatsUITweaksFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "bug.dsp.uifix";
@@ -62,6 +63,7 @@ namespace BUG_UIFix
             if (Fix("BigInventoryWindowsFit", "DSPBigInventory: inventory, assembler and miner windows are scaled to fit the screen.")) Run("DSPBigInventory", h => BigInventoryFix.Apply(h));
             if (Fix("UniverseGenTweaksRows", "UniverseGenTweaks: new game setting rows are stacked without overlapping.")) Run("UniverseGenTweaks", h => UniverseGenTweaksFix.Apply(h));
             if (Fix("RebindBuildBarResetButton", "Rebind Build Bar: the reset button above the build bar no longer covers the first slot's item count.")) Run("Rebind Build Bar", h => RebindBuildBarFix.Apply(h));
+            if (Fix("StatsUITweaksToolbar", "StatsUITweaks: the statistics toolbar with its Display /s, Extend Graph, time slider, planet search, locate button and the search field's magnifier is 10% smaller and centred as one group in the band under the header, 10 units from the window's right edge, instead of reaching into the header and past the right edge.")) Run("StatsUITweaks", h => StatsUITweaksFix.Apply(h));
             if (Fix("MechaDronesTweaksSpeed", "MechaDronesTweaks: the mecha window and tech tree show the modded drone speed.")) Run("MechaDronesTweaks", h => MechaDronesTweaksFix.Apply(h));
         }
 
