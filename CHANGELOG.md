@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.19
+
+- StatsUITweaks: the time slider, planet search and locate button no longer shrink and drift out of place a little more with every statistics tab change.
+- StatsUITweaks: the item filter's tag lines up with the search field when it appears while the window is open.
+
 ## 1.1.18
 
 - StatsUITweaks: the statistics toolbar with its Display /s, Extend Graph, time slider, planet search, locate button and the search field's magnifier is 10% smaller and centred as one group in the band under the header, 10 units from the window's right edge, instead of reaching into the header and past the right edge.

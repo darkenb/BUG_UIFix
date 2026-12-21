@@ -21,12 +21,27 @@ namespace BUG_UIFix
         public static string Apply(Harmony harmony)
         {
             if (!Plugin.Loaded(Guid)) return "not loaded, nothing to do";
+            Patch(harmony);
+            return "toolbar centred in its band";
+        }
+
+        public static void Patch(Harmony harmony)
+        {
             var after = new[] { Guid };
             harmony.Patch(AccessTools.Method(typeof(UIStatisticsWindow), "_OnOpen").ThrowIfMissing("UIStatisticsWindow._OnOpen"),
                 postfix: new HarmonyMethod(typeof(StatsUITweaksFix), nameof(Arrange)) { after = after, priority = Priority.Last });
             harmony.Patch(AccessTools.Method(typeof(UIStatisticsWindow), "OnTabButtonClick").ThrowIfMissing("UIStatisticsWindow.OnTabButtonClick"),
+                prefix: new HarmonyMethod(typeof(StatsUITweaksFix), nameof(GoHome)),
                 postfix: new HarmonyMethod(typeof(StatsUITweaksFix), nameof(Arrange)) { after = after, priority = Priority.Last });
-            return "toolbar centred in its band";
+        }
+
+        // StatsUITweaks has one slider, planet search and locate button and moves them to the new tab's boxes keeping their
+        // world position and size. Taken from a shrunk box they shrink and drift further on every tab change, so every box
+        // is back at its own place and size before that happens.
+        static void GoHome()
+        {
+            foreach (var pair in homes)
+                if (pair.Key != null) { pair.Key.anchoredPosition = pair.Value.Position; pair.Key.localScale = pair.Value.Scale; }
         }
 
         static void Arrange(UIStatisticsWindow __instance)
@@ -42,9 +57,7 @@ namespace BUG_UIFix
                         box.transform is RectTransform rt && !roots.Contains(rt)) roots.Add(rt);
                 if (roots.Count == 0) return;
 
-                // Start from where the game put them: StatsUITweaks puts its boxes back on every open.
-                foreach (var pair in homes)
-                    if (pair.Key != null) { pair.Key.anchoredPosition = pair.Value.Position; pair.Key.localScale = pair.Value.Scale; }
+                GoHome();
                 // The search field's magnifier is its sibling, not its child: take along whatever sits inside the field.
                 if (input != null && input.parent != null && roots.Contains(input))
                 {
@@ -52,6 +65,9 @@ namespace BUG_UIFix
                     foreach (Transform child in input.parent)
                         if (child is RectTransform rt && rt != input && !roots.Contains(rt) && rt.gameObject.activeInHierarchy &&
                             field.Contains(Bounds(space, rt).center)) roots.Add(rt);
+                    // The item filter's tag can appear in the field while the window is open.
+                    var tag = __instance.filterTagRt;
+                    if (tag != null && tag.parent == input.parent && !roots.Contains(tag)) roots.Add(tag);
                 }
                 foreach (var rt in roots)
                     if (!homes.ContainsKey(rt)) homes[rt] = new Home { Position = rt.anchoredPosition, Scale = rt.localScale };
@@ -68,6 +84,7 @@ namespace BUG_UIFix
                 float xMin = float.MaxValue, xMax = float.MinValue, yMin = float.MaxValue, yMax = float.MinValue;
                 foreach (var rt in roots)
                 {
+                    if (!rt.gameObject.activeInHierarchy) continue;
                     Rect r = Visible(space, rt);
                     xMin = Math.Min(xMin, r.xMin); xMax = Math.Max(xMax, r.xMax);
                     yMin = Math.Min(yMin, r.yMin); yMax = Math.Max(yMax, r.yMax);
