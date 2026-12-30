@@ -84,11 +84,23 @@ The 1 ... 500 buttons counted batches while the count above them shows items: wi
 
 ## Rebind Build Bar: reset button
 
-The reset button above the left end of the build bar covered the first slot's item count. It now sits just left of the slots.
+The reset button above the left end of the build bar covered the first slot's item count, or Galactic Scale's brush size buttons (20x to 1x). It now sits left of all of them, in line with the slots.
 
 ## StatsUITweaks: toolbar controls
 
 Since the game's dashboard header, the band above the statistics toolbar is thin: StatsUITweaks' Display /s and Extend Graph boxes, time slider and planet search reached into the header, and its locate button hung past the window's right edge. The toolbar now moves as one group with all of these and the search field's magnifier: 10% smaller, centred in the band on the favourite stars' line, 10 units from the window's right edge.
+
+## Item and recipe pickers: tabs
+
+Mods add their own tabs to the item and recipe pickers. When they do not all fit on one row, they now go on several even rows, and the picker grows by as much while it is open; before, the last tabs ran past the window's edge. The tabs spread over the window's width. In the item picker, tabs with nothing to pick, such as those that hold only recipes, are hidden.
+
+## Astral: building page button
+
+Astral's "More buildings" button lay over the upper edge of the build tray. It is now a slot of the tray, right of the last building: an arrow with the page number, and its name as the tip. On the last page the arrow points back to the first. Ctrl+Tab turns the page while the tray is open, also with a building in hand; Tab alone stays the game's key for the building's style.
+
+## BlueprintTweaks: blueprint details
+
+The game's button for preparing materials pushed the component icons down, so the recipe list covered their last row. The panels now leave room for it, their divider lines no longer run through the rows, and longer translations of the hints on the right are shown whole.
 
 ## Settings
 
@@ -118,6 +130,9 @@ Section `Fixes`: one switch per fix, all on by default. Turn one off to keep tha
 | `MechaDronesTweaksSpeed` | MechaDronesTweaks drone speed display |
 | `RebindBuildBarResetButton` | Rebind Build Bar reset button position |
 | `StatsUITweaksToolbar` | StatsUITweaks toolbar controls inside the statistics window |
+| `PickerTabs` | Item and recipe picker tabs on several rows, empty item tabs hidden |
+| `AstralBuildPages` | Astral building page button inside the build tray |
+| `BlueprintTweaksPanels` | BlueprintTweaks panels and hints in the blueprint details |
 
 Section `DSPAllPlanetInfo`:
 

@@ -1,26 +1,30 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 
 namespace BUG_UIFix
 {
     // Rebind Build Bar: its reset button sits at a fixed spot above the left end of the build bar, on top of the first
-    // slot's item count. It is moved left until it clears every slot button, whatever the slot layout.
+    // slot's item count, and Galactic Scale puts its brush sizes (20x to 1x) there too, once the menu is ready. It is
+    // moved to the middle of the slots' row and left until it clears them all, whatever the slot layout.
     public static class RebindBuildBarFix
     {
         public const string Guid = "org.kremnev8.plugin.RebindBuildBar";
         const string ButtonName = "buildmenu-button";  // the mod's prefab, cloned into the build menu's child group
+        const string BrushName = "gs-brush-";  // Galactic Scale's size buttons, in the same group
         public const float Gap = 6f;
 
         public static string Apply(Harmony harmony)
         {
             if (!Plugin.Loaded(Guid)) return "not loaded, nothing to do";
-            harmony.Patch(AccessTools.Method(typeof(UIBuildMenu), "_OnCreate").ThrowIfMissing("UIBuildMenu._OnCreate"),
-                postfix: new HarmonyMethod(typeof(RebindBuildBarFix), nameof(AfterCreate)) { after = new[] { Guid } });
-            return "reset button moved clear of the first slot";
+            harmony.Patch(AccessTools.Method(typeof(UIBuildMenu), "_OnInit").ThrowIfMissing("UIBuildMenu._OnInit"),
+                postfix: new HarmonyMethod(typeof(RebindBuildBarFix), nameof(Place)) { priority = Priority.Last });
+            return "reset button moved clear of the first slot and Galactic Scale's brush sizes";
         }
 
-        static void AfterCreate(UIBuildMenu __instance)
+        static void Place(UIBuildMenu __instance)
         {
             try
             {
@@ -30,18 +34,26 @@ namespace BUG_UIFix
                     if (child.name.StartsWith(ButtonName, StringComparison.Ordinal)) reset = child as RectTransform;
                 if (reset == null) { Plugin.Log.LogWarning("Rebind Build Bar: reset button not found, left as it is"); return; }
 
+                List<Rect> others = __instance.childButtons.Where(b => b != null && b.transform.parent == group)
+                    .Select(b => Bounds(group, (RectTransform)b.transform, true)).ToList();
+                foreach (Transform child in group)
+                    if (child.name.StartsWith(BrushName, StringComparison.Ordinal))
+                        others.Add(Bounds(group, (RectTransform)child, false));
+
                 Rect resetRect = Bounds(group, reset, false);
-                float shift = 0f;
+                float rise = 0f, shift = 0f;
+                if (__instance.childButtons.Length > 1 && __instance.childButtons[1] != null)
+                    rise = Bounds(group, (RectTransform)__instance.childButtons[1].transform, false).center.y - resetRect.center.y;
+                resetRect.y += rise;
                 for (int pass = 0; pass < 2; pass++)  // a second pass in case the first move lands on another button
-                    foreach (UIButton button in __instance.childButtons)
-                        if (button != null && button.transform.parent == group)
-                        {
-                            float dx = ShiftLeft(resetRect, Bounds(group, (RectTransform)button.transform, true), Gap);
-                            resetRect.x += dx;
-                            shift += dx;
-                        }
-                if (shift == 0f) return;
-                reset.anchoredPosition += new Vector2(shift, 0f);
+                    foreach (Rect other in others)
+                    {
+                        float dx = ShiftLeft(resetRect, other, Gap);
+                        resetRect.x += dx;
+                        shift += dx;
+                    }
+                if (shift > -0.5f && Math.Abs(rise) < 0.5f) return;
+                reset.anchoredPosition += new Vector2(shift, rise);
                 Plugin.Log.LogInfo("Rebind Build Bar: reset button moved " + (-shift).ToString("0") + " units left");
             }
             catch (Exception error) { Plugin.Log.LogError("Rebind Build Bar reset button left as it is: " + error); }

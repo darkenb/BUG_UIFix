@@ -5,15 +5,15 @@ using BepInEx.Logging;
 using HarmonyLib;
 using System.Reflection;
 
-[assembly: AssemblyVersion("1.1.19.0")]
-[assembly: AssemblyFileVersion("1.1.19.0")]
+[assembly: AssemblyVersion("1.1.20.0")]
+[assembly: AssemblyFileVersion("1.1.20.0")]
 [assembly: AssemblyTitle("BUG_UIFix")]
 
 namespace BUG_UIFix
 {
     // UI fixes for other mods (and one in the game itself: the replicator count), applied with Harmony. Each fix runs only when its mod is loaded and does not already
     // contain the fix; a missing mod or a changed member only skips that fix (logged), the others still apply.
-    [BepInPlugin(Guid, "BUG_UIFix", "1.1.19")]
+    [BepInPlugin(Guid, "BUG_UIFix", "1.1.20")]
     [BepInDependency("bug.dsp.modspatch", BepInDependency.DependencyFlags.SoftDependency)]  // optional logic half and BigInventory screen limit
     [BepInDependency("bug.dsp.basicmodpack", BepInDependency.DependencyFlags.SoftDependency)]  // optional multi-round chain recipe simulation
     [BepInDependency(AllPlanetInfoFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
@@ -28,15 +28,20 @@ namespace BUG_UIFix
     [BepInDependency(ReplicatorPlusFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(RebindBuildBarFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(StatsUITweaksFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(PickerTabsFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(AstralBuildPagesFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(BlueprintTweaksFix.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "bug.dsp.uifix";
         internal static ManualLogSource Log;
+        internal static Plugin Instance;
         private readonly List<Harmony> harmonies = new List<Harmony>();
 
         private void Awake()
         {
             Log = Logger;
+            Instance = this;
             // One switch per fix, in the config file (Gale's config editor shows them under "Fixes").
             ReplicatorCountFix.CountItems = Fix("ReplicatorCountItems", "Replicator: the count above the craft button is in items for a one-product recipe (285 batches of 8 show 2280), as the queue counts.");
             ReplicatorCountFix.NoLimit = Fix("ReplicatorCountNoLimit", "Replicator: the count above the craft button shows the real most instead of stopping at >999 (BUG_ModsPatch's MAX buttons add this number either way).");
@@ -62,8 +67,11 @@ namespace BUG_UIFix
             if (Fix("LaserClearingButton", "LaserClearing: the toggle button keeps its tooltip and colour after the UI is rebuilt.")) Run("LaserClearing", h => LaserClearingFix.Apply(h));
             if (Fix("BigInventoryWindowsFit", "DSPBigInventory: inventory, assembler and miner windows are scaled to fit the screen.")) Run("DSPBigInventory", h => BigInventoryFix.Apply(h));
             if (Fix("UniverseGenTweaksRows", "UniverseGenTweaks: new game setting rows are stacked without overlapping.")) Run("UniverseGenTweaks", h => UniverseGenTweaksFix.Apply(h));
-            if (Fix("RebindBuildBarResetButton", "Rebind Build Bar: the reset button above the build bar no longer covers the first slot's item count.")) Run("Rebind Build Bar", h => RebindBuildBarFix.Apply(h));
+            if (Fix("RebindBuildBarResetButton", "Rebind Build Bar: the reset button above the build bar no longer covers the first slot's item count or Galactic Scale's brush size buttons (20x to 1x).")) Run("Rebind Build Bar", h => RebindBuildBarFix.Apply(h));
             if (Fix("StatsUITweaksToolbar", "StatsUITweaks: the statistics toolbar with its Display /s, Extend Graph, time slider, planet search, locate button and the search field's magnifier is 10% smaller and centred as one group in the band under the header, 10 units from the window's right edge, instead of reaching into the header and past the right edge.")) Run("StatsUITweaks", h => StatsUITweaksFix.Apply(h));
+            if (Fix("PickerTabs", "Item and recipe pickers: tabs of other mods that do not fit on one row go on several instead of running past the window's edge; tabs without items are hidden in the item picker.")) Run("Picker tabs", h => PickerTabsFix.Apply(h));
+            if (Fix("AstralBuildPages", "Astral: the \"More buildings\" button is a slot of the build tray, right of the last building, instead of a bar over its upper edge.")) Run("Astral", h => AstralBuildPagesFix.Apply(h));
+            if (Fix("BlueprintTweaksPanels", "BlueprintTweaks: the panels in the blueprint details no longer overlap, and the hints on their right are shown whole.")) Run("BlueprintTweaks", h => BlueprintTweaksFix.Apply(h));
             if (Fix("MechaDronesTweaksSpeed", "MechaDronesTweaks: the mecha window and tech tree show the modded drone speed.")) Run("MechaDronesTweaks", h => MechaDronesTweaksFix.Apply(h));
         }
 
